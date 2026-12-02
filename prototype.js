@@ -588,10 +588,10 @@
      ------------------------------------------------------------------ */
   function nextShot(day) { for (var i = 0; i < SHOTS.length; i++) if (SHOTS[i] >= day) return SHOTS[i]; return 35; }
 
-  // Log a dose (Figma 006, injection site). Picking Leg or Arm shows a
-  // Left/Right select; Stomach doesn't need one.
+  // Log a dose (Figma 006, injection site). Picking Leg, Stomach or Arm
+  // shows a Left/Right select.
   var DOSES = ["0.25 mg", "0.5 mg", "1 mg", "1.7 mg", "2.4 mg"];
-  var SIDED = { Leg: true, Arm: true };
+  var SIDED = { Leg: true, Stomach: true, Arm: true };
   function isoOf(d) { var t = new Date(2026, 3, 12 + d); return t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2); }
 
   // Date field, built from Anvil's field and input styles (Anvil has no date picker yet).
@@ -616,7 +616,10 @@
     var dose = useRef(DOSES[0]), side = useRef("Right");
     function pickSite(o) { setSite(o); side.current = "Right"; }
     function submit() {
-      var where = site ? (SIDED[site] ? side.current + " " + site.toLowerCase() : site.toLowerCase()) : null;
+      // "Right leg", "Left arm", but "Stomach, right side".
+      var where = !site ? null
+        : site === "Stomach" ? "stomach, " + side.current.toLowerCase() + " side"
+        : SIDED[site] ? side.current + " " + site.toLowerCase() : site.toLowerCase();
       logged(p, "Dose logged: " + dose.current + (where ? ", " + where : ""))();
     }
     return h(Sheet, { title: "Wegovy", tall: true, onClose: p.back, under: h(UnderDay) },
